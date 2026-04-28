@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIHUYNIME - Auto Download</title>
+    <style>
+        body {
+            background: #1a1a2e;
+            color: white;
+            font-family: 'sans-serif';
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .status-box {
+            padding: 30px;
+            border-radius: 20px;
+            background: #16213e;
+            border: 2px solid #e94560;
+        }
+        .loading-icon {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #0f3460;
+            border-top: 5px solid #e94560;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="status-box">
+    <div id="loader" class="loading-icon"></div>
+    <h2 id="msg">Mencari Versi Terbaru...</h2>
+    <p id="sub-msg">Sabar ya, Senpai...</p>
+</div>
+
+<script>
+    async function getLatestRelease() {
+        const repo = "CIHUYNIME/APP-CIHUYNIME";
+        const apiUrl = `https://api.github.com/repos/${repo}/releases/latest`;
+
+        try {
+            const response = await fetch(apiUrl);
+            if (!response.ok) throw new Error("Gagal mengambil data");
+            
+            const data = await response.json();
+            
+            // Mencari file yang berakhiran .apk di dalam assets
+            const apkAsset = data.assets.find(asset => asset.name.endsWith('.apk'));
+
+            if (apkAsset) {
+                document.getElementById('msg').innerText = "Download Dimulai!";
+                document.getElementById('sub-msg').innerText = "File: " + apkAsset.name;
+                
+                // Trigger download langsung
+                window.location.href = apkAsset.browser_download_url;
+            } else {
+                document.getElementById('msg').innerText = "Gagal!";
+                document.getElementById('sub-msg').innerText = "File APK tidak ditemukan di rilis terbaru.";
+            }
+        } catch (error) {
+            console.error(error);
+            document.getElementById('msg').innerText = "Error!";
+            document.getElementById('sub-msg').innerText = "Terjadi kesalahan saat menghubungi API GitHub.";
+        }
+    }
+
+    // Jalankan fungsi saat halaman terbuka
+    window.onload = getLatestRelease;
+</script>
+
+</body>
+</html>
